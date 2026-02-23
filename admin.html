@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Elite Courts</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">ELITE COURTS <span
+                style="font-size: 0.8rem; vertical-align: middle; opacity: 0.6;">ADMIN</span></div>
+        <div class="nav-links">
+            <a href="index.html">Live Site</a>
+            <a href="admin.html">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>Booking Management</h2>
+            <button class="btn btn-secondary" style="width: auto;" id="refreshBtn">Refresh Data</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Total Bookings</div>
+                <div class="value" id="totalBookings">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Today's Games</div>
+                <div class="value" id="todayBookings">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Utilization</div>
+                <div class="value">84%</div>
+            </div>
+        </div>
+
+        <div class="booking-card" style="margin-bottom: 2rem;">
+            <h3>Filters</h3>
+            <div class="form-grid" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label>Filter by Date</label>
+                    <input type="date" id="filterDate">
+                </div>
+                <div class="form-group">
+                    <label>Filter by Court</label>
+                    <select id="filterCourt">
+                        <option value="All">All Courts</option>
+                        <option value="Basketball Court 1">Basketball Court 1</option>
+                        <option value="Basketball Court 2">Basketball Court 2</option>
+                        <option value="Pickleball Court 1">Pickleball Court 1</option>
+                        <option value="Pickleball Court 2">Pickleball Court 2</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="bookingsTable">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Sport/Court</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingsList">
+                    <!-- Data will be populated here -->
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 4rem;">Loading booking data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+    <script>
+        // Specific logic for admin page
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.location.pathname.includes('admin.html')) {
+                loadBookings();
+
+                document.getElementById('refreshBtn').addEventListener('click', loadBookings);
+                document.getElementById('filterDate').addEventListener('change', filterTable);
+                document.getElementById('filterCourt').addEventListener('change', filterTable);
+            }
+        });
+
+        async function loadBookings() {
+            const tbody = document.getElementById('bookingsList');
+            try {
+                // In a real app, this would call the GAS web app URL
+                // For demonstration, we'll try to fetch if URL exists, or show a friendly message
+                if (!CONFIG.SCRIPT_URL) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">Please set SCRIPT_URL in app.js after deployment.</td></tr>';
+                    return;
+                }
+
+                showToast('Fetching latest bookings...');
+                const response = await fetch(`${CONFIG.SCRIPT_URL}?action=getBookings`);
+                const data = await response.json();
+
+                renderBookings(data.bookings);
+                updateStats(data.bookings);
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--accent);">Failed to load bookings. Check console for details.</td></tr>';
+            }
+        }
+
+        function renderBookings(bookings) {
+            const tbody = document.getElementById('bookingsList');
+            tbody.innerHTML = '';
+
+            bookings.forEach(booking => {
+                const tr = document.createElement('tr');
+                tr.dataset.court = booking.court;
+                tr.dataset.date = booking.date;
+
+                tr.innerHTML = `
+                    <td>
+                        <div style="font-weight: 600;">${booking.name}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">${booking.email}</div>
+                    </td>
+                    <td>
+                        <span class="badge badge-${booking.sport.toLowerCase()}">${booking.sport}</span>
+                        <div style="font-size: 0.8rem; margin-top: 0.25rem;">${booking.court}</div>
+                    </td>
+                    <td>${booking.date}</td>
+                    <td>${booking.startTime} - ${booking.endTime}</td>
+                    <td><span class="badge" style="background: rgba(34, 197, 94, 0.1); color: #4ade80;">Confirmed</span></td>
+                    <td>
+                        <span class="cancel-btn" onclick="cancelBooking('${booking.id}')">Cancel</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterTable() {
+            const dateVal = document.getElementById('filterDate').value;
+            const courtVal = document.getElementById('filterCourt').value;
+            const rows = document.querySelectorAll('#bookingsList tr');
+
+            rows.forEach(row => {
+                const dateMatch = !dateVal || row.dataset.date === dateVal;
+                const courtMatch = courtVal === 'All' || row.dataset.court === courtVal;
+
+                if (dateMatch && courtMatch) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        function updateStats(bookings) {
+            document.getElementById('totalBookings').textContent = bookings.length;
+            const today = new Date().toISOString().split('T')[0];
+            const todayCount = bookings.filter(b => b.date === today).length;
+            document.getElementById('todayBookings').textContent = todayCount;
+        }
+
+        async function cancelBooking(id) {
+            if (!confirm('Are you sure you want to cancel this booking? This will remove it from the system.')) return;
+
+            showToast('Cancelling booking...');
+            try {
+                const response = await fetch(`${CONFIG.SCRIPT_URL}`, {
+                    method: 'POST',
+                    mode: 'no-cors', // For GAS
+                    body: JSON.stringify({ action: 'cancelBooking', id: id })
+                });
+                showToast('Booking cancelled successfully!');
+                loadBookings();
+            } catch (error) {
+                showToast('Error cancelling booking', true);
+            }
+        }
+    </script>
+</body>
+
+</html>

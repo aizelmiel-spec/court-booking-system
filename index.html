@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Courts | Premium Court Booking</title>
+    <meta name="description"
+        content="Book Basketball and Pickleball courts with ease at Elite Courts. Real-time availability and instant confirmation.">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">ELITE COURTS</div>
+        <div class="nav-links">
+            <a href="index.html">Book Court</a>
+            <a href="admin.html">Admin</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="hero">
+            <h1>Elevate Your Game.</h1>
+            <p>Premium Basketball and Pickleball courts for athletes who demand the best.</p>
+        </header>
+
+        <main class="booking-card">
+            <form id="bookingForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" name="fullName" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactNumber">Contact Number</label>
+                        <input type="tel" id="contactNumber" name="contactNumber" placeholder="+1 (555) 000-0000"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="john@example.com" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="sport">Select Sport</label>
+                        <select id="sport" name="sport" required>
+                            <option value="">Choose a sport...</option>
+                            <option value="Basketball">Basketball</option>
+                            <option value="Pickleball">Pickleball</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="court">Specific Court</label>
+                        <select id="court" name="court" required disabled>
+                            <option value="">Select sport first...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="startTime">Start Time</label>
+                        <input type="time" id="startTime" name="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="endTime">End Time</label>
+                        <input type="time" id="endTime" name="endTime" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">
+                    <span class="btn-text">Confirm Booking</span>
+                    <div class="loader hidden"></div>
+                </button>
+            </form>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
